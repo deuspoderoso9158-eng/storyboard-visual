@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Storyboard Visual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -12,23 +15,33 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      background: #f4f1ea;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 183, 3, 0.22), transparent 34%),
+        radial-gradient(circle at 86% 10%, rgba(78, 164, 255, 0.18), transparent 32%),
+        linear-gradient(180deg, #f6f7fb 0%, #d9e0ea 48%, #c5ceda 100%);
       color: #111827;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Inter", "Avenir Next", "Segoe UI", Arial, Helvetica, sans-serif;
     }
     main {
       width: min(680px, 100%);
       display: grid;
       gap: 18px;
+      padding: 34px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(17, 24, 39, 0.12);
+      border-radius: 8px;
+      box-shadow: 0 28px 70px rgba(17, 24, 39, 0.2);
     }
     h1 {
       margin: 0;
       font-size: 42px;
       line-height: 1.05;
+      font-family: "Cinzel", Georgia, serif;
+      letter-spacing: 0.02em;
     }
     p {
       margin: 0;
-      color: #64748b;
+      color: #5f6c7d;
       font-size: 18px;
       line-height: 1.45;
     }
@@ -40,18 +53,19 @@
     a {
       display: block;
       padding: 18px 20px;
-      border: 2px solid #111827;
+      border: 1px solid transparent;
       border-radius: 8px;
-      background: #111827;
-      color: #ffffff;
+      background: linear-gradient(135deg, #ffb703, #fb7185);
+      color: #111827;
       text-decoration: none;
       font-size: 20px;
       font-weight: 800;
       text-align: center;
     }
     a.secondary {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.84);
       color: #111827;
+      border-color: rgba(17, 24, 39, 0.18);
     }
   </style>
 </head>

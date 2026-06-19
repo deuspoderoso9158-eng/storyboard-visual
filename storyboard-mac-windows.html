@@ -7,15 +7,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Storyboard" />
   <title>Storyboard Visual Editável</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f4f1ea;
+      --paper: #eef1f5;
+      --desk: #cfd6df;
       --ink: #111827;
-      --muted: #64748b;
-      --line: #1f2937;
-      --soft: #d7dde7;
-      --field: #f8fafc;
-      --accent: #e11d48;
+      --muted: #5f6c7d;
+      --line: #9aa5b5;
+      --soft: #c8d0dc;
+      --field: #ffffff;
+      --accent: #ffb703;
+      --teal: #16a3a3;
+      --blue: #4ea4ff;
+      --magenta: #ff3d81;
       --white: #ffffff;
     }
 
@@ -23,9 +30,12 @@
 
     body {
       margin: 0;
-      background: #dedbd3;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 183, 3, 0.22), transparent 34%),
+        radial-gradient(circle at 86% 10%, rgba(78, 164, 255, 0.18), transparent 32%),
+        linear-gradient(180deg, #f6f7fb 0%, #d9e0ea 48%, #c5ceda 100%);
       color: var(--ink);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Inter", "Avenir Next", "Segoe UI", Arial, Helvetica, sans-serif;
       -webkit-text-size-adjust: 100%;
       overflow-x: hidden;
     }
@@ -38,25 +48,32 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      padding: 12px 18px;
-      background: rgba(255, 255, 255, 0.94);
-      border-bottom: 1px solid var(--soft);
-      box-shadow: 0 3px 16px rgba(15, 23, 42, 0.08);
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(17, 24, 39, 0.12);
+      box-shadow: 0 14px 32px rgba(17, 24, 39, 0.12);
     }
 
     .toolbar h1 {
       margin: 0 18px 0 0;
       font-size: 18px;
+      letter-spacing: 0.02em;
       white-space: nowrap;
+      color: #151922;
+      font-family: "Baloo 2", "Arial Rounded MT Bold", "Nunito", "Inter", Arial, sans-serif;
+      font-weight: 800;
+      text-transform: lowercase;
     }
 
     button, select, input[type="text"], input[type="number"] {
-      height: 36px;
-      border: 1px solid var(--soft);
-      background: var(--white);
+      height: 38px;
+      border: 1px solid rgba(17, 24, 39, 0.14);
+      background: rgba(255, 255, 255, 0.74);
       color: var(--ink);
       font: inherit;
       border-radius: 6px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
     }
 
     button {
@@ -64,19 +81,36 @@
       padding: 0 14px;
       cursor: pointer;
       font-weight: 700;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    button:hover {
+      border-color: rgba(255, 183, 3, 0.7);
+      transform: translateY(-1px);
     }
 
     button.primary {
-      background: var(--ink);
-      color: var(--white);
-      border-color: var(--ink);
+      background: linear-gradient(135deg, #ffb703, #fb7185);
+      color: #111827;
+      border-color: transparent;
     }
 
     button.danger {
-      color: #991b1b;
+      color: #fecaca;
+    }
+
+    button.waiting-paste {
+      background: rgba(78, 164, 255, 0.16);
+      border-color: rgba(78, 164, 255, 0.75);
+      color: #0f3b66;
     }
 
     select { padding: 0 10px; }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #7d899b;
+    }
 
     input[type="text"] {
       width: 280px;
@@ -113,8 +147,11 @@
       min-height: 1584px;
       margin: 0 auto;
       padding: 54px;
-      background: var(--paper);
-      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.2);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.56)),
+        var(--paper);
+      border: 1px solid rgba(17, 24, 39, 0.12);
+      box-shadow: 0 28px 70px rgba(17, 24, 39, 0.2);
     }
 
     .header {
@@ -123,7 +160,7 @@
       gap: 24px;
       align-items: start;
       padding-bottom: 18px;
-      border-bottom: 2px solid var(--line);
+      border-bottom: 1px solid rgba(17, 24, 39, 0.15);
       margin-bottom: 24px;
     }
 
@@ -132,7 +169,7 @@
       color: var(--accent);
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
@@ -143,9 +180,12 @@
       padding: 0;
       border: 0;
       background: transparent;
-      font-size: 38px;
+      font-size: 42px;
       font-weight: 800;
       line-height: 1.1;
+      color: var(--ink);
+      font-family: "Baloo 2", "Arial Rounded MT Bold", "Nunito", "Inter", Arial, sans-serif;
+      letter-spacing: 0;
     }
 
     .meta {
@@ -155,7 +195,7 @@
 
     .meta input {
       width: 100%;
-      background: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.86);
     }
 
     .grid {
@@ -196,10 +236,12 @@
     }
 
     .card {
-      background: var(--white);
-      border: 2px solid var(--line);
-      padding: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(17, 24, 39, 0.14);
+      border-radius: 8px;
+      padding: 12px;
       break-inside: avoid;
+      box-shadow: 0 18px 36px rgba(17, 24, 39, 0.13);
     }
 
     .dropzone {
@@ -208,8 +250,11 @@
       place-items: center;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #f1f5f9;
-      border: 2px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 183, 3, 0.12), transparent 42%),
+        linear-gradient(180deg, #f8fafc, #e8edf4);
+      border: 1px solid rgba(17, 24, 39, 0.35);
+      border-radius: 6px;
       overflow: hidden;
       cursor: pointer;
       touch-action: manipulation;
@@ -219,12 +264,17 @@
     }
 
     .dropzone.dragover {
-      outline: 4px solid rgba(225, 29, 72, 0.25);
-      background: #fff1f2;
+      outline: 4px solid rgba(255, 183, 3, 0.26);
+      background: #1e1520;
     }
 
     .dropzone.selected {
-      outline: 4px solid rgba(37, 99, 235, 0.35);
+      outline: 4px solid rgba(78, 164, 255, 0.3);
+      outline-offset: 2px;
+    }
+
+    .dropzone.paste-ready {
+      outline: 4px solid rgba(255, 183, 3, 0.38);
       outline-offset: 2px;
     }
 
@@ -246,11 +296,12 @@
     .hint {
       padding: 18px;
       text-align: center;
-      color: #9aa4b2;
+      color: #748194;
       font-size: 15px;
       font-weight: 800;
       line-height: 1.25;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       pointer-events: none;
     }
 
@@ -258,9 +309,9 @@
       display: none;
       width: 100%;
       margin-top: 8px;
-      background: var(--ink);
-      color: var(--white);
-      border-color: var(--ink);
+      background: rgba(22, 163, 163, 0.12);
+      color: #0f4f4f;
+      border-color: rgba(22, 163, 163, 0.6);
     }
 
     .strip {
@@ -275,28 +326,34 @@
       height: 32px;
       display: grid;
       place-items: center;
-      background: var(--ink);
+      background: linear-gradient(135deg, #0b0f16, #242b36);
       color: var(--white);
       font-size: 12px;
       font-weight: 800;
+      font-family: "Inter", "Avenir Next", "Segoe UI", Arial, Helvetica, sans-serif;
       border: 0;
+      border-radius: 4px;
       text-align: center;
     }
 
     .time {
       width: 100%;
       height: 32px;
-      background: var(--field);
+      background: #f8fafc;
+      color: #111827;
       font-size: 12px;
       font-weight: 700;
+      font-family: "Inter", "Avenir Next", "Segoe UI", Arial, Helvetica, sans-serif;
+      border-radius: 4px;
     }
 
     .remove {
       width: 32px;
       padding: 0;
-      color: #991b1b;
+      color: #fecaca;
       font-size: 16px;
       line-height: 1;
+      background: #fff1f2;
     }
 
     .fields {
@@ -313,7 +370,8 @@
       border: 1px solid var(--soft);
       background: var(--field);
       color: var(--ink);
-      font: 700 12px/1.35 Arial, Helvetica, sans-serif;
+      font: 700 12px/1.35 "Inter", "Avenir Next", "Segoe UI", Arial, Helvetica, sans-serif;
+      border-radius: 4px;
     }
 
     textarea.story {
@@ -333,7 +391,7 @@
 
     @media (max-width: 900px) {
       body {
-        background: var(--paper);
+        background: #eef1f5;
       }
 
       .toolbar {
@@ -480,7 +538,8 @@
 
     @media print {
       body {
-        background: var(--paper);
+        background: #ffffff;
+        color: #111827;
       }
 
       .toolbar {
@@ -496,6 +555,8 @@
         min-height: 297mm;
         margin: 0;
         padding: 12mm;
+        background: #ffffff;
+        color: #111827;
         box-shadow: none;
       }
 
@@ -554,7 +615,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 01" />
+            <input class="scene" value="01" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -572,7 +633,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 02" />
+            <input class="scene" value="02" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -590,7 +651,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 03" />
+            <input class="scene" value="03" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -608,7 +669,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 04" />
+            <input class="scene" value="04" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -626,7 +687,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 05" />
+            <input class="scene" value="05" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -644,7 +705,7 @@
           </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-            <input class="scene" value="CENA 06" />
+            <input class="scene" value="06" />
             <input class="time" value="TEMPO 0:00-0:00" />
             <button class="remove" title="Remover imagem">×</button>
           </div>
@@ -667,7 +728,7 @@
       </div>
           <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
           <div class="strip">
-        <input class="scene" value="CENA 01" />
+        <input class="scene" value="01" />
         <input class="time" value="TEMPO 0:00-0:00" />
         <button class="remove" title="Remover imagem">×</button>
       </div>
@@ -708,7 +769,7 @@
 
     function renumber() {
       [...grid.querySelectorAll(".card")].forEach((card, index) => {
-        card.querySelector(".scene").value = `CENA ${String(index + 1).padStart(2, "0")}`;
+        card.querySelector(".scene").value = String(index + 1).padStart(2, "0");
       });
       frameCount.value = grid.children.length;
     }
@@ -805,11 +866,38 @@
     document.querySelector("#addTen").addEventListener("click", () => setCount(grid.children.length + 10));
     document.querySelector("#addHundred").addEventListener("click", () => setCount(grid.children.length + 100));
     document.querySelector("#addCard").addEventListener("click", addCard);
-    document.querySelector("#pasteFrame").addEventListener("click", async () => {
+    const pasteButton = document.querySelector("#pasteFrame");
+
+    function enterPasteMode(target) {
+      document.querySelectorAll(".dropzone.paste-ready").forEach((item) => item.classList.remove("paste-ready"));
+      selectDropzone(target);
+      target.classList.add("paste-ready");
+      pasteButton.classList.add("waiting-paste");
+      pasteButton.textContent = "Agora Cmd+V";
+      const hint = target.querySelector(".hint");
+      if (hint && !target.classList.contains("has-image")) {
+        hint.innerHTML = "AGORA PRESSIONE<br />CMD+V OU CTRL+V";
+      }
+      target.focus();
+      setTimeout(() => {
+        pasteButton.classList.remove("waiting-paste");
+        pasteButton.textContent = "Colar frame";
+        target.classList.remove("paste-ready");
+        if (hint && !target.classList.contains("has-image")) {
+          hint.innerHTML = "Clique, toque ou arraste<br />o frame aqui";
+        }
+      }, 6000);
+    }
+
+    pasteButton.addEventListener("click", async () => {
       const target = activeDropzone || document.querySelector(".dropzone");
       if (!target) return;
       selectDropzone(target);
       try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          enterPasteMode(target);
+          return;
+        }
         const items = await navigator.clipboard.read();
         for (const item of items) {
           const type = item.types.find((entry) => entry.startsWith("image/"));
@@ -819,9 +907,9 @@
             return;
           }
         }
-        alert("Não encontrei uma imagem copiada. Copie um frame/imagem e tente de novo.");
+        enterPasteMode(target);
       } catch (error) {
-        alert("Este navegador não liberou o botão de colar. Clique no quadro e use Cmd+V ou Ctrl+V.");
+        enterPasteMode(target);
       }
     });
     document.querySelector("#printPdf").addEventListener("click", () => window.print());
@@ -851,6 +939,9 @@
       if (item && target) {
         event.preventDefault();
         readFileIntoDropzone(item.getAsFile(), target);
+        target.classList.remove("paste-ready");
+        pasteButton.classList.remove("waiting-paste");
+        pasteButton.textContent = "Colar frame";
       }
     });
   </script>
