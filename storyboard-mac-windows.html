@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Storyboard" />
+  <title>Storyboard Visual Editável</title>
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #1f2937;
+      --soft: #d7dde7;
+      --field: #f8fafc;
+      --accent: #e11d48;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #dedbd3;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--soft);
+      box-shadow: 0 3px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .toolbar h1 {
+      margin: 0 18px 0 0;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    button, select, input[type="text"], input[type="number"] {
+      height: 36px;
+      border: 1px solid var(--soft);
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+      border-radius: 6px;
+    }
+
+    button {
+      min-width: 44px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.primary {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    button.danger {
+      color: #991b1b;
+    }
+
+    select { padding: 0 10px; }
+
+    input[type="text"] {
+      width: 280px;
+      padding: 0 10px;
+    }
+
+    input[type="number"] {
+      width: 96px;
+      padding: 0 10px;
+    }
+
+    .control-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .workspace {
+      padding: 28px 0 56px;
+    }
+
+    .mobile-note {
+      display: none;
+      width: 100%;
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .page {
+      width: 1120px;
+      min-height: 1584px;
+      margin: 0 auto;
+      padding: 54px;
+      background: var(--paper);
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .title {
+      width: 100%;
+      height: auto;
+      min-height: 48px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+    }
+
+    .meta input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .grid.large {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid.medium {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid.compact {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .grid.compact .card {
+      padding: 8px;
+    }
+
+    .grid.compact .hint {
+      font-size: 12px;
+    }
+
+    .grid.compact textarea {
+      min-height: 34px;
+      font-size: 10px;
+      padding: 6px 8px;
+    }
+
+    .grid.compact textarea.story {
+      min-height: 42px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 2px solid var(--line);
+      padding: 10px;
+      break-inside: avoid;
+    }
+
+    .dropzone {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #f1f5f9;
+      border: 2px solid var(--line);
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
+      caret-color: transparent;
+    }
+
+    .dropzone.dragover {
+      outline: 4px solid rgba(225, 29, 72, 0.25);
+      background: #fff1f2;
+    }
+
+    .dropzone.selected {
+      outline: 4px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+
+    .dropzone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .dropzone.has-image img {
+      display: block;
+    }
+
+    .dropzone.has-image .hint {
+      display: none;
+    }
+
+    .hint {
+      padding: 18px;
+      text-align: center;
+      color: #9aa4b2;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .mobile-frame-action {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: 88px 1fr 32px;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .scene {
+      height: 32px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 800;
+      border: 0;
+      text-align: center;
+    }
+
+    .time {
+      width: 100%;
+      height: 32px;
+      background: var(--field);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .remove {
+      width: 32px;
+      padding: 0;
+      color: #991b1b;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .fields {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      resize: vertical;
+      padding: 8px 10px;
+      border: 1px solid var(--soft);
+      background: var(--field);
+      color: var(--ink);
+      font: 700 12px/1.35 Arial, Helvetica, sans-serif;
+    }
+
+    textarea.story {
+      min-height: 64px;
+    }
+
+    .hidden-input {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        background: var(--paper);
+      }
+
+      .toolbar {
+        position: static;
+        display: grid;
+        grid-template-columns: 92px minmax(82px, 1fr) minmax(118px, 1fr);
+        align-items: center;
+        padding: 12px;
+      }
+
+      .toolbar h1 {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .toolbar select,
+      .toolbar input[type="text"],
+      .toolbar button {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+      }
+
+      .toolbar input[type="text"] {
+        grid-column: 1 / -1;
+      }
+
+      .toolbar button {
+        height: 44px;
+      }
+
+      .mobile-note {
+        display: block;
+        grid-column: 1 / -1;
+      }
+
+      .workspace {
+        padding: 0;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: auto;
+        padding: 12px;
+        box-shadow: none;
+      }
+
+      .header {
+        order: 2;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 18px 0 0;
+        padding-bottom: 12px;
+        border-top: 2px solid var(--line);
+        border-bottom: 0;
+        padding-top: 14px;
+      }
+
+      .kicker {
+        margin-bottom: 4px;
+        font-size: 11px;
+      }
+
+      .title {
+        min-height: 34px;
+        font-size: 24px;
+      }
+
+      .meta {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .meta input {
+        height: 38px;
+        font-size: 16px;
+      }
+
+      .grid.large,
+      .grid.medium,
+      .grid.compact {
+        order: 1;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .card,
+      .grid.compact .card {
+        padding: 10px;
+      }
+
+      .strip {
+        grid-template-columns: 84px 1fr 38px;
+      }
+
+      .scene,
+      .time {
+        height: 36px;
+        font-size: 12px;
+      }
+
+      .remove {
+        width: 38px;
+        height: 36px;
+      }
+
+      .mobile-frame-action {
+        display: block;
+        height: 44px;
+      }
+
+      .hint,
+      .grid.compact .hint {
+        font-size: 14px;
+      }
+
+      textarea,
+      .grid.compact textarea {
+        min-height: 48px;
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+
+      textarea.story,
+      .grid.compact textarea.story {
+        min-height: 64px;
+      }
+    }
+
+    @media (min-width: 901px) and (max-width: 1180px) {
+      .page {
+        width: calc(100vw - 32px);
+        padding: 34px;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: var(--paper);
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .workspace {
+        padding: 0;
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0;
+        padding: 12mm;
+        box-shadow: none;
+      }
+
+      button.remove {
+        display: none;
+      }
+
+      input, textarea {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <h1>Storyboard visual</h1>
+    <label class="control-label" for="frameCount">Quadros</label>
+    <input id="frameCount" type="number" inputmode="numeric" min="0" max="1000" value="6" />
+    <button id="updateCount">Atualizar</button>
+    <button id="chooseCount">Definir qtd</button>
+    <button id="addTen">+10</button>
+    <button id="addHundred">+100</button>
+    <select id="layoutSelect" aria-label="Tamanho dos quadros">
+      <option value="large">Grandes</option>
+      <option value="medium">Médios</option>
+      <option value="compact">Compactos</option>
+    </select>
+    <input id="projectTitle" type="text" value="Nome do projeto" aria-label="Nome do projeto" />
+    <button id="addCard">Adicionar quadro</button>
+    <button id="pasteFrame">Colar frame</button>
+    <button class="primary" id="printPdf">Exportar PDF</button>
+    <button class="danger" id="clearAll">Limpar tudo</button>
+    <p class="mobile-note">No celular: toque em um quadro para escolher uma foto ou tirar uma imagem com a câmera.</p>
+  </header>
+
+  <main class="workspace">
+    <section class="page" id="page">
+      <div class="header">
+        <div>
+          <p class="kicker">Storyboard editável</p>
+          <input class="title" id="pageTitle" value="Nome do projeto" />
+        </div>
+        <div class="meta">
+          <input type="text" placeholder="Formato / duração" />
+          <input type="text" placeholder="Data" />
+          <input type="text" placeholder="Responsável" />
+        </div>
+      </div>
+      <div class="grid large" id="grid">
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 01" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 02" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 03" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 04" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 05" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+        <article class="card">
+          <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+            <img alt="Frame de referência" />
+            <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+          </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+            <input class="scene" value="CENA 06" />
+            <input class="time" value="TEMPO 0:00-0:00" />
+            <button class="remove" title="Remover imagem">×</button>
+          </div>
+          <div class="fields">
+            <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+            <textarea>ÁUDIO / FALA:</textarea>
+            <textarea>OBSERVAÇÕES:</textarea>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <template id="cardTemplate">
+    <article class="card">
+      <div class="dropzone" tabindex="0" role="button" aria-label="Colar ou escolher frame">
+            <input class="hidden-input" type="file" accept="image/*" />
+        <img alt="Frame de referência" />
+        <div class="hint">Clique, toque ou arraste<br />o frame aqui</div>
+      </div>
+          <button class="mobile-frame-action" type="button">Escolher frame/foto</button>
+          <div class="strip">
+        <input class="scene" value="CENA 01" />
+        <input class="time" value="TEMPO 0:00-0:00" />
+        <button class="remove" title="Remover imagem">×</button>
+      </div>
+      <div class="fields">
+        <textarea class="story">AÇÃO / HISTÓRIA:</textarea>
+        <textarea>ÁUDIO / FALA:</textarea>
+        <textarea>OBSERVAÇÕES:</textarea>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const grid = document.querySelector("#grid");
+    const template = document.querySelector("#cardTemplate");
+    const layoutSelect = document.querySelector("#layoutSelect");
+    const frameCount = document.querySelector("#frameCount");
+    const pageTitle = document.querySelector("#pageTitle");
+    const projectTitle = document.querySelector("#projectTitle");
+    let activeDropzone = null;
+
+    function selectDropzone(dropzone) {
+      document.querySelectorAll(".dropzone.selected").forEach((item) => item.classList.remove("selected"));
+      activeDropzone = dropzone;
+      dropzone.classList.add("selected");
+      dropzone.focus();
+    }
+
+    function readFileIntoDropzone(file, dropzone) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = dropzone.querySelector("img");
+        img.src = reader.result;
+        dropzone.classList.add("has-image");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renumber() {
+      [...grid.querySelectorAll(".card")].forEach((card, index) => {
+        card.querySelector(".scene").value = `CENA ${String(index + 1).padStart(2, "0")}`;
+      });
+      frameCount.value = grid.children.length;
+    }
+
+    function setupCard(node) {
+      if (node.dataset.ready === "true") return;
+      node.dataset.ready = "true";
+      const fileInput = node.querySelector(".hidden-input");
+      const dropzone = node.querySelector(".dropzone");
+      const mobileAction = node.querySelector(".mobile-frame-action");
+      const remove = node.querySelector(".remove");
+
+      dropzone.addEventListener("click", () => {
+        selectDropzone(dropzone);
+      });
+      fileInput.addEventListener("click", () => {
+        selectDropzone(dropzone);
+      });
+      dropzone.addEventListener("focus", () => selectDropzone(dropzone));
+      dropzone.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") fileInput.click();
+      });
+      fileInput.addEventListener("change", () => readFileIntoDropzone(fileInput.files[0], dropzone));
+      if (mobileAction) {
+        mobileAction.addEventListener("click", () => {
+          selectDropzone(dropzone);
+          fileInput.click();
+        });
+      }
+
+      dropzone.addEventListener("beforeinput", (event) => {
+        if (event.inputType !== "insertFromPaste") event.preventDefault();
+      });
+
+      dropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("dragover");
+        readFileIntoDropzone(event.dataTransfer.files[0], dropzone);
+      });
+      dropzone.addEventListener("paste", (event) => {
+        const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith("image/"));
+        if (item) {
+          event.preventDefault();
+          readFileIntoDropzone(item.getAsFile(), dropzone);
+        }
+      });
+
+      remove.addEventListener("click", () => {
+        const img = dropzone.querySelector("img");
+        img.removeAttribute("src");
+        dropzone.classList.remove("has-image");
+        fileInput.value = "";
+      });
+    }
+
+    function addCard() {
+      const node = template.content.firstElementChild.cloneNode(true);
+      setupCard(node);
+
+      grid.appendChild(node);
+      renumber();
+    }
+
+    function setLayout(layout) {
+      grid.className = `grid ${layout}`;
+    }
+
+    function setCount(value) {
+      const target = Math.max(0, Math.min(1000, Number.parseInt(value || "0", 10)));
+      while (grid.children.length < target) addCard();
+      while (grid.children.length > target) grid.lastElementChild.remove();
+      renumber();
+    }
+
+    layoutSelect.addEventListener("change", () => setLayout(layoutSelect.value));
+    frameCount.addEventListener("change", () => setCount(frameCount.value));
+    frameCount.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        setCount(frameCount.value);
+        frameCount.blur();
+      }
+    });
+    document.querySelector("#updateCount").addEventListener("click", () => setCount(frameCount.value));
+    document.querySelector("#chooseCount").addEventListener("click", () => {
+      const answer = prompt("Quantos quadros voce quer criar? Digite de 0 a 1000.", frameCount.value);
+      if (answer !== null) setCount(answer);
+    });
+    document.querySelector("#addTen").addEventListener("click", () => setCount(grid.children.length + 10));
+    document.querySelector("#addHundred").addEventListener("click", () => setCount(grid.children.length + 100));
+    document.querySelector("#addCard").addEventListener("click", addCard);
+    document.querySelector("#pasteFrame").addEventListener("click", async () => {
+      const target = activeDropzone || document.querySelector(".dropzone");
+      if (!target) return;
+      selectDropzone(target);
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const type = item.types.find((entry) => entry.startsWith("image/"));
+          if (type) {
+            const blob = await item.getType(type);
+            readFileIntoDropzone(new File([blob], "frame-colado.png", { type }), target);
+            return;
+          }
+        }
+        alert("Não encontrei uma imagem copiada. Copie um frame/imagem e tente de novo.");
+      } catch (error) {
+        alert("Este navegador não liberou o botão de colar. Clique no quadro e use Cmd+V ou Ctrl+V.");
+      }
+    });
+    document.querySelector("#printPdf").addEventListener("click", () => window.print());
+    document.querySelector("#clearAll").addEventListener("click", () => {
+      if (!confirm("Limpar textos e imagens do storyboard?")) return;
+      grid.innerHTML = "";
+      setCount(frameCount.value);
+    });
+
+    projectTitle.addEventListener("input", () => {
+      pageTitle.value = projectTitle.value;
+    });
+    pageTitle.addEventListener("input", () => {
+      projectTitle.value = pageTitle.value;
+    });
+
+    [...grid.querySelectorAll(".card")].forEach(setupCard);
+    setLayout("large");
+    frameCount.value = grid.children.length;
+    renumber();
+    activeDropzone = document.querySelector(".dropzone");
+    if (activeDropzone) activeDropzone.classList.add("selected");
+
+    document.addEventListener("paste", (event) => {
+      const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith("image/"));
+      const target = activeDropzone || document.querySelector(".dropzone");
+      if (item && target) {
+        event.preventDefault();
+        readFileIntoDropzone(item.getAsFile(), target);
+      }
+    });
+  </script>
+</body>
+</html>
